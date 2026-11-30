@@ -1,6 +1,7 @@
 package chess;
 
 import boardgame.Board;
+
 import boardgame.Piece;
 import boardgame.Position;
 import chess.pieces.King;
@@ -29,23 +30,37 @@ public class ChessMatch {
 	public ChessPiece performChessMove(ChessPosition sourcePosition, ChessPosition targetPosition) {
 		Position source = sourcePosition.toPosition();
 		Position target = targetPosition.toPosition();
+		
 		validateSourcePosition(source);
+		validateTargetPosition(target);
+		
 		Piece capturedPiece = makeMove(source, target);
+		
 		return (ChessPiece)capturedPiece;
 	}
 	
-	private Piece makeMove(Position source, Position targert) {
+	private Piece makeMove(Position source, Position target) {
 		Piece p = board.removePiece(source);
-		Piece capturedPiece = board.removePiece(targert);
-		board.placePiece(p, targert);
+		Piece capturedPiece = board.removePiece(target);
+		board.placePiece(p, target);
+		
 		return capturedPiece;
 	}
 	
 	private void validateSourcePosition(Position position) {
-		if (! board.thereIsAPiece(position)) {
+		if (!board.thereIsAPiece(position)) {
 			throw new ChessException("There is no piece on source position");
 		}
+		if (!board.piece(position).isThereAnyPossibleMove()) {
+			throw new ChessException("There is no possible moves for the chosen piece");
+		}
 	}
+	
+	 private void validateTargetPosition(Position position) {
+	        if (!board.positionExists(position)) {
+	            throw new ChessException("Target position is not on the board");
+	        }
+	    }
 	private void placeNewPiece(char column, int row, ChessPiece piece) {
 		board.placePiece(piece, new ChessPosition(column, row).toPosition());
 	}
